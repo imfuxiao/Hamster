@@ -16,38 +16,37 @@ let package = Package(
   ],
   targets: [
     .binaryTarget(
-      name: "librimeRIME",
+      name: "librime",
       path: "../../Frameworks/librime.xcframework"),
     .binaryTarget(
-      name: "boost_atomicRIME",
-      path: "../../Frameworks/boost_atomic.xcframework"),
-    .binaryTarget(
-      name: "boost_filesystemRIME",
+      name: "boost_filesystem",
       path: "../../Frameworks/boost_filesystem.xcframework"),
     .binaryTarget(
-      name: "boost_regexRIME",
-      path: "../../Frameworks/boost_regex.xcframework"),
-    .binaryTarget(
-      name: "boost_systemRIME",
-      path: "../../Frameworks/boost_system.xcframework"),
-    .binaryTarget(
-      name: "libglogRIME",
+      name: "libglog",
       path: "../../Frameworks/libglog.xcframework"),
     .binaryTarget(
-      name: "libleveldbRIME",
+      name: "libleveldb",
       path: "../../Frameworks/libleveldb.xcframework"),
     .binaryTarget(
-      name: "libmarisaRIME",
+      name: "libmarisa",
       path: "../../Frameworks/libmarisa.xcframework"),
     .binaryTarget(
-      name: "libopenccRIME",
+      name: "libopencc",
       path: "../../Frameworks/libopencc.xcframework"),
     .binaryTarget(
-      name: "libyaml-cppRIME",
+      name: "libyaml-cpp",
       path: "../../Frameworks/libyaml-cpp.xcframework"),
     .target(
       name: "RimeKitObjC",
-      dependencies: [],
+      dependencies: [
+        "librime",
+        "boost_filesystem",
+        "libglog",
+        "libleveldb",
+        "libmarisa",
+        "libopencc",
+        "libyaml-cpp",
+      ],
       path: "Sources/ObjC",
       linkerSettings: [
         .linkedLibrary("c++"),
@@ -63,15 +62,5 @@ let package = Package(
       name: "RimeKitTests",
       dependencies: [
         "RimeKit",
-        "librimeRIME",
-        "boost_atomicRIME",
-        "boost_filesystemRIME",
-        "boost_regexRIME",
-        "boost_systemRIME",
-        "libglogRIME",
-        "libleveldbRIME",
-        "libmarisaRIME",
-        "libopenccRIME",
-        "libyaml-cppRIME",
       ]),
   ])

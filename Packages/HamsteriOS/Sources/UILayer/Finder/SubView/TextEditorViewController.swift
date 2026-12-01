@@ -10,12 +10,12 @@ import HamsterUIKit
 import OSLog
 import ProgressHUD
 import Runestone
-import TreeSitterLua
-import TreeSitterLuaQueries
-import TreeSitterLuaRunestone
-import TreeSitterYAML
-import TreeSitterYAMLQueries
-import TreeSitterYAMLRunestone
+// import TreeSitterLua
+// import TreeSitterLuaQueries
+// import TreeSitterLuaRunestone
+// import TreeSitterYAML
+// import TreeSitterYAMLQueries
+// import TreeSitterYAMLRunestone
 import UIKit
 
 /// 文件编辑器
@@ -72,15 +72,15 @@ extension TextEditorViewController {
 
     let textView = textView
     let fileContent = (try? String(contentsOfFile: fileURL.path)) ?? ""
-    if fileURL.pathExtension == "yaml" {
-      let state = TextViewState(text: fileContent, language: TreeSitterLanguage.yaml)
-      textView.setState(state)
-    } else if fileURL.pathExtension == "lua" {
-      let state = TextViewState(text: fileContent, language: TreeSitterLanguage.lua)
-      textView.setState(state)
-    } else {
-      textView.text = fileContent
-    }
+    // if fileURL.pathExtension == "yaml" {
+    //   let state = TextViewState(text: fileContent, language: TreeSitterLanguage.yaml)
+    //   textView.setState(state)
+    // } else if fileURL.pathExtension == "lua" {
+    //   let state = TextViewState(text: fileContent, language: TreeSitterLanguage.lua)
+    //   textView.setState(state)
+    // } else {
+    textView.text = fileContent
+    // }
 
     view.addSubview(textView)
     NSLayoutConstraint.activate([

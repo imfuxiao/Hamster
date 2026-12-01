@@ -14,8 +14,8 @@ let package = Package(
       targets: ["HamsterKit"]),
   ],
   dependencies: [
-    .package(url: "https://github.com/weichsel/ZIPFoundation.git", exact: "0.9.16"),
-    .package(url: "https://github.com/jpsim/Yams.git", exact: "5.0.6"),
+    .package(url: "https://github.com/weichsel/ZIPFoundation.git", exact: "0.9.20"),
+    .package(url: "https://github.com/jpsim/Yams.git", from: "5.1.3"),
   ],
   targets: [
     .target(

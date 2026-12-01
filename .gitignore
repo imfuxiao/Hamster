@@ -10,20 +10,32 @@
 Resources/SharedSupport/*.zip
 *.zip
 *.tgz
-
+build/
+DerivedData/
 
 # xcode gitignore
 # https://github.com/github/gitignore/blob/main/Global/Xcode.gitignore
 ## User settings
 xcuserdata/
+*.xcuserstate
 ## Xcode 8 and earlier
 *.xcscmblueprint
 *.xccheckout
+## Build artifacts
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.hmap
+*.moved-aside
+## Xcode Cloud
+Hamster.xcodeproj/xcshareddata/xcodecloud/
+
 .history
-.HamsterInputSchemas/
 .tmp
 package/
-*.xcframework
+
+# SwiftPM (keep root Xcode workspace Package.resolved, ignore local sub-packages)
+/Packages/**/Package.resolved
 
 # VueJS
 /Packages/HamsterFileServer/Front/node_modules

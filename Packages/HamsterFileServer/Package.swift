@@ -16,7 +16,7 @@ let package = Package(
   ],
   dependencies: [
     .package(url: "https://github.com/imfuxiao/GCDWebServer.git", exact: "3.5.5"),
-    .package(url: "https://github.com/weichsel/ZIPFoundation.git", exact: "0.9.16"),
+    .package(url: "https://github.com/weichsel/ZIPFoundation.git", exact: "0.9.20"),
   ],
   targets: [
     .target(
