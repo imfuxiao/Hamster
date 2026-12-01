@@ -13,25 +13,7 @@ MIT 授权限于相关权利人已按 MIT 授权的内容。历史贡献已有�
 
 # 如何编译运行
 
-在 1.0 版本，很多伙伴 `clone` 项目后都无法直接运行，多数问题是被被卡在 `librime` 的编译下了，于是新版本将这步省略了。
-
-目前 [LibrimeKit](https://github.com/imfuxiao/LibrimeKit) 项目，只用来作为 [librime](https://github.com/rime/librime)  的编译项目，并使用 `Github Action` 将依赖的 Framework 编译并发布 Release。大家可以下载编译好的 Framework 使用，无需在为了编译环境而困扰。
-
-> 感谢 @amorphobia 为 LibrimeKit 提交的 Github Action 配置
-
-1. 下载编译后的 Framework
-
-```sh
-make framework
-```
-
-2. 下载内置方案
-
-```sh
-make schema
-```
-
-3. XCode 打开项目并运行（我个人使用的开发环境 Intel X86，MacOS 14，XCode 15）
+XCode 打开项目并运行（我个人使用的开发环境 Intel X86，MacOS 14，XCode 15）
 
 ```sh
 xed .
