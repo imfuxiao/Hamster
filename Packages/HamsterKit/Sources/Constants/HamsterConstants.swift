@@ -21,7 +21,7 @@ public enum HamsterConstants {
   /// 跳转至系统添加键盘URL
   public static let addKeyboardPath = "app-settings:root=General&path=Keyboard/KEYBOARDS"
 
-  // MARK: 与Squirrel.app保持一致
+  // MARK: RIME 数据目录常量
 
   /// RIME 预先构建的数据目录中
   public static let rimeSharedSupportPathName = "SharedSupport"
@@ -32,7 +32,7 @@ public enum HamsterConstants {
   /// RIME 内置输入方案及配置zip包
   public static let inputSchemaZipFile = "SharedSupport.zip"
 
-  /// 仓内置方案 zip 包
+  /// 可选预置用户方案 zip 包文件名（默认 MIT 构建不内置第三方 GPL/LGPL 输入方案）
   public static let userDataZipFile = "rime-ice.zip"
 
   /// APP URL

@@ -148,47 +148,46 @@ keyboard:
   # 按键下方边框
   enableButtonUnderBorder: true
 
-  # 配色方案
-  # 来源: https://github.com/rime/squirrel/blob/master/data/squirrel.yaml
+  # 配色方案（色值为 16 进制 BGR 顺序）
   colorSchemas:
-    - schemaName: solarized_dark
-      name: 曬經・月／Solarized Dark
-      author: 雪齋 <lyc20041@gmail.com>/Morse <morse.hsiao@gmail.com>
-      back_color: 0xF0352A0A # 键盘背景色
-      button_back_color: 0xF0352A0A # 按键背景色
-      button_pressed_back_color: 0x403516 # 按下时按键背景色
-      button_front_color: 0x7389FF # 按键上文字颜色
-      button_pressed_front_color: 0x7389FF # 按下时按键上文字颜色
-      button_swipe_front_color: 0x7389FF # 按键上划动文字的颜色
+    - schemaName: hamster_dark
+      name: 仓・深色／Hamster Dark
+      author: Morse <morse.hsiao@gmail.com>
+      back_color: 0x28201E # 键盘背景色
+      button_back_color: 0x3B302C # 按键背景色
+      button_pressed_back_color: 0x54433D # 按下时按键背景色
+      button_front_color: 0xF4EFEC # 按键上文字颜色
+      button_pressed_front_color: 0xFFFFFF # 按下时按键上文字颜色
+      button_swipe_front_color: 0xB5A49B # 按键上划动文字的颜色
       corner_radius: 5 # 按键圆角半径
-      border_color: 0x2A1F00 # 按键边框颜色
-      text_color: 0x756E5D # 组字区域文字颜色
-      hilited_candidate_back_color: 0x403516 # 候选栏首选文字区域背景色
-      hilited_candidate_text_color: 0x989F52 # 候选栏首选文字颜色
-      hilited_comment_text_color: 0x289989 # 候选栏首选文字 Comment 信息颜色
-      hilited_candidate_label_color: 0xCC8947 # 候选栏首选序号颜色
-      candidate_text_color: 0x7389FF # 候选栏次选文字颜色
-      comment_text_color: 0xC38AFF # 候选栏次选文字 Comment 信息颜色
-      label_color: 0x478DF4 # 候选栏次选序号颜色
-    - schemaName: solarized_light
-      name: 曬經・日／Solarized Light
-      author: 雪齋 <lyc20041@gmail.com>/Morse <morse.hsiao@gmail.com>
-      back_color: 0xF0E5F6FB # 键盘背景色
-      button_back_color: 0xF0E5F6FB # 按键背景色
-      button_pressed_back_color: 0xD7E8ED # 按下时按键背景色
-      button_front_color: 0x595E00 # 按键上文字颜色
-      button_pressed_front_color: 0x595E00 # 按下时按键上文字颜色
-      button_swipe_front_color: 0x595E00 # 按键上划动文字的颜色
+      border_color: 0x1C1614 # 按键边框颜色
+      text_color: 0xC0B0A7 # 组字区域文字颜色
+      hilited_candidate_back_color: 0x56423A # 候选栏首选文字区域背景色
+      hilited_candidate_text_color: 0xE4C16E # 候选栏首选文字颜色
+      hilited_comment_text_color: 0xC8D898 # 候选栏首选文字 Comment 信息颜色
+      hilited_candidate_label_color: 0xE6BC8F # 候选栏首选序号颜色
+      candidate_text_color: 0xF0E9E5 # 候选栏次选文字颜色
+      comment_text_color: 0xAB998F # 候选栏次选文字 Comment 信息颜色
+      label_color: 0x99857A # 候选栏次选序号颜色
+    - schemaName: hamster_light
+      name: 仓・浅色／Hamster Light
+      author: Morse <morse.hsiao@gmail.com>
+      back_color: 0xE0D9D5 # 键盘背景色
+      button_back_color: 0xFFFFFF # 按键背景色
+      button_pressed_back_color: 0xF0E8E4 # 按下时按键背景色
+      button_front_color: 0x29231F # 按键上文字颜色
+      button_pressed_front_color: 0x181411 # 按下时按键上文字颜色
+      button_swipe_front_color: 0x80726B # 按键上划动文字的颜色
       corner_radius: 5 # 按键圆角半径
-      border_color: 0xEDFFFF # 按键边框颜色
-      text_color: 0xA1A095 # 组字区域文字颜色
-      hilited_candidate_back_color: 0xD7E8ED # 候选栏首选文字区域背景色
-      hilited_candidate_text_color: 0x3942CB # 候选栏首选文字颜色
-      hilited_comment_text_color: 0x8144C2 # 候选栏首选文字 Comment 信息颜色
-      hilited_candidate_label_color: 0x2566C6 # 候选栏首选序号颜色
-      candidate_text_color: 0x595E00 # 候选栏次选文字颜色
-      comment_text_color: 0x005947 # 候选栏次选文字 Comment 信息颜色
-      label_color: 0xA36407 # 候选栏次选序号颜色
+      border_color: 0xC9BFB8 # 按键边框颜色
+      text_color: 0x63554B # 组字区域文字颜色
+      hilited_candidate_back_color: 0xFAECE2 # 候选栏首选文字区域背景色
+      hilited_candidate_text_color: 0xDC631D # 候选栏首选文字颜色
+      hilited_comment_text_color: 0xD07B4A # 候选栏首选文字 Comment 信息颜色
+      hilited_candidate_label_color: 0xB06C2B # 候选栏首选序号颜色
+      candidate_text_color: 0x29231F # 候选栏次选文字颜色
+      comment_text_color: 0x80726B # 候选栏次选文字 Comment 信息颜色
+      label_color: 0x94847B # 候选栏次选序号颜色
 
 # RIME 引擎相关配置
 rime:

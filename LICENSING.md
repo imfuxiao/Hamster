@@ -18,6 +18,8 @@ The maintainer confirmed in [issue #801](https://github.com/imfuxiao/Hamster/iss
 
 - Relicensing discussion / 授权征询 [GitHub issue #802](https://github.com/imfuxiao/Hamster/issues/802)
 - Response deadline / 征询截止时间 2027-01-31 23:59 (UTC+8)
+- Consented contributors (dual MIT + GPL-3.0, retroactive to v2.1.0) / 已明确同意补充 MIT 授权（追溯至 v2.1.0）的贡献者: `@amorphobia`, `@Attiv`, `@forfudan`, `@luojiedev`, `@maogm12`, `@tansongchen`
+- Pending contributors (no response yet; remaining code independently rewritten or removed on `main`) / 尚未回复的贡献者（其残留在 `main` 分支的代码已先行独立重写或移除）: `@BrainKu`, `@iDvel`, `@zenzz`, `wangxianzheng`
 
 Participation is voluntary. Silence does not constitute consent. Each grant applies only to the contributions and effective period covered by the rights holder's permission.
 
@@ -25,11 +27,21 @@ Participation is voluntary. Silence does not constitute consent. Each grant appl
 
 ## 3. Contributions Without Relicensing Consent / 未取得重新授权的贡献
 
-The maintainer will review the relevant pull requests and subsequent changes for contributions whose rights holders decline or whose explicit permission is still outstanding at the deadline.
+The maintainer reviewed all historical pull requests from contributors whose explicit MIT permission has not yet been obtained and proactively removed or independently reimplemented their remaining code on the `main` branch:
+
+- `@BrainKu` (`2aa8aea`, paired-symbol cursor-back centering): independently reimplemented via `String.applyingCursorBack(wrapping:)` in `Packages/HamsterKit/Sources/Extensions/String+.swift` and `KeyboardInputViewController.swift`, with new unit tests.
+- `@iDvel` (`e6ea0fd`, one-character `README.md` wording tweak): reverted to the original wording in `README.md`.
+- `@zenzz` (`1b9f788`, v1.0 SwiftUI one-handed mode): superseded and deleted during the v2.0 UIKit rewrite; remaining commented-out stubs in `KeyboardInputViewController+.swift` and `ShortcutCommand.swift` have been removed.
+- `wangxianzheng` (`2e762ba`, v1.0 haptic feedback case): original v1.0 files were removed during the v2.0 rewrite; no code from that commit remains on `main`.
+
+项目维护者已对尚未取得明确 MIT 授权的历史贡献逐一审查，并在 `main` 分支先行完成了移除或独立重新实现：
+
+- `@BrainKu`（`2aa8aea`，多字符成对符号光标居中）：已在 `Packages/HamsterKit/Sources/Extensions/String+.swift` 与 `KeyboardInputViewController.swift` 中独立重新实现 `String.applyingCursorBack(wrapping:)` 并补充单元测试。
+- `@iDvel`（`e6ea0fd`，`README.md` 单字修改）：已恢复 `README.md` 原有表述。
+- `@zenzz`（`1b9f788`，v1.0 SwiftUI 单手模式）：已在 v2.0 UIKit 重构时整体移除，本次同步清理了 `KeyboardInputViewController+.swift` 与 `ShortcutCommand.swift` 中残留的注释占位。
+- `wangxianzheng`（`2e762ba`，v1.0 点击反馈枚举项）：原 v1.0 文件已在 v2.0 重构时整体删除，`main` 分支不再包含该提交代码。
 
 Before any future version can be distributed under MIT alone, contributions that require additional permission must be covered by that permission, removed, or independently reimplemented, and the applicable terms for third-party material must be satisfied.
-
-对于明确不同意重新授权，或截至征询截止日期仍未取得明确授权的贡献，项目维护者将审查相关贡献及其后续代码变更。
 
 如未来版本拟仅按 MIT 分发，须先对需要额外授权的贡献取得许可、移除相关内容或独立重新实现，并满足第三方内容的适用许可条款。
 
@@ -63,9 +75,31 @@ Third-party components and incorporated third-party code remain subject to their
 
 The project's license transition does not independently alter the licensing terms of third-party components.
 
+Following community feedback in [issue #802](https://github.com/imfuxiao/Hamster/issues/802#issuecomment-7296026370), the maintainer audited the repository for third-party copyleft (GPL/LGPL) code and resources on the `main` branch:
+
+- **Squirrel (GPL-3.0) removal**:
+  - Removed `Packages/HamsterKit/Sources/Utilities/OSXKeyCode.swift` (unused keycode/mapping code derived from `rime/squirrel`). Extracted only the referenced `RimeModifier` bitmask definitions into `Packages/HamsterKit/Sources/Utilities/RimeModifier.swift` with attribution to `rime/librime` (`key_table.h`, BSD-3-Clause).
+  - Replaced `solarized_dark` / `solarized_light` color schema snippets derived from `squirrel.yaml` in `Resources/SharedSupport/hamster.yaml` and configuration test fixtures with original `hamster_dark` / `hamster_light` schemas.
+  - Independently rewrote `rimeNotificationHandler` and `startMaintenance:` in `Packages/RimeKit/Sources/ObjC/irime_api.m` and removed the `squirrel.yaml` deployment call.
+- **Third-party input schemas (GPL-3.0 / LGPL-3.0) decoupled from default builds**:
+  - Updated `InputSchemaBuild.sh`, `ci_scripts/ci_post_clone.sh`, and `Hamster.xcodeproj/project.pbxproj` so default builds package only `hamster.yaml` into `SharedSupport.zip` and no longer bundle `iDvel/rime-ice` (GPL-3.0-or-later) or `rime-prelude` / `rime-essay` / `rime-emoji` (LGPL-3.0) unless explicitly opted in via `INCLUDE_COPYLEFT_SCHEMAS=1`.
+
+Historical releases that contained Squirrel code or bundled copyleft schemas remain governed by GPL-3.0 / their respective licenses.
+
 项目所使用的第三方组件及引入的第三方代码，仍受其各自适用的许可证及版权声明约束。
 
 项目自身的许可证变更不会单方面改变第三方组件的授权条款。
+
+根据社区在 [#802](https://github.com/imfuxiao/Hamster/issues/802#issuecomment-7296026370) 中的反馈，维护者已对 `main` 分支中涉及 GPL/LGPL 的第三方代码与构建资源完成排查清理：
+
+- **移除 Squirrel（GPL-3.0）相关内容**：
+  - 删除 `Packages/HamsterKit/Sources/Utilities/OSXKeyCode.swift`（其中源自 `rime/squirrel` 的键码及映射函数均未被调用）；仅将实际使用的 `RimeModifier` 位掩码拆出至 `Packages/HamsterKit/Sources/Utilities/RimeModifier.swift`，并注明其对应 `rime/librime`（`key_table.h`，BSD-3-Clause 许可）。
+  - 将 `Resources/SharedSupport/hamster.yaml` 及测试样例中源自 `squirrel.yaml` 的 `solarized_dark` / `solarized_light` 配色替换为原创的 `hamster_dark` / `hamster_light`。
+  - 独立重写 `Packages/RimeKit/Sources/ObjC/irime_api.m` 中的 `rimeNotificationHandler` 与 `startMaintenance:`，移除 `squirrel.yaml` 部署调用。
+- **默认构建不再内置 GPL/LGPL 输入方案**：
+  - 调整 `InputSchemaBuild.sh`、`ci_scripts/ci_post_clone.sh` 及 `Hamster.xcodeproj/project.pbxproj`，默认构建仅将 `hamster.yaml` 打包至 `SharedSupport.zip`，不再默认内置 `iDvel/rime-ice`（GPL-3.0-or-later）及 `rime-prelude` / `rime-essay` / `rime-emoji`（LGPL-3.0），仅在显式设置 `INCLUDE_COPYLEFT_SCHEMAS=1` 时按需构建。
+
+此前包含 Squirrel 代码或内置 GPL/LGPL 方案的历史版本继续受 GPL-3.0 及各自适用许可证约束。
 
 ## 6. Scope of Existing Grants / 既有授权的适用范围
 

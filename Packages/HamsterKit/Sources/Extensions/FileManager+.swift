@@ -417,8 +417,12 @@ public extension FileManager {
     if unzip {
       let src = appSharedSupportDirectory.appendingPathComponent(HamsterConstants.userDataZipFile)
 
-      // 解压缩输入方案zip文件
-      try FileManager.default.unzipItem(at: src, to: sandboxUserDataDirectory)
+      if FileManager.default.fileExists(atPath: src.path) {
+        // 若安装包内附带了可选初始输入方案包，则解压缩至用户目录
+        try FileManager.default.unzipItem(at: src, to: sandboxUserDataDirectory)
+      } else {
+        Logger.statistics.info("no bundled userDataZipFile at \(src.path), skipping unzip")
+      }
     }
   }
 

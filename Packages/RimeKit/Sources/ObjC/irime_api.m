@@ -11,50 +11,30 @@ static void rimeNotificationHandler(void *contextObject,
                                     RimeSessionId sessionId,
                                     const char *messageType,
                                     const char *messageValue) {
+  (void)contextObject;
+  (void)sessionId;
 
-  if (notificationDelegate == NULL || messageValue == NULL) {
+  if (notificationDelegate == nil || messageType == NULL || messageValue == NULL) {
     return;
   }
 
-  // on deployment
-  if (!strcmp(messageType, "deploy")) {
+  @autoreleasepool {
+    NSString *type = @(messageType);
+    NSString *value = @(messageValue);
 
-    if (!strcmp(messageValue, "start")) {
-      [notificationDelegate onDeployStart];
-      return;
+    if ([type isEqualToString:@"deploy"]) {
+      if ([value isEqualToString:@"start"]) {
+        [notificationDelegate onDeployStart];
+      } else if ([value isEqualToString:@"success"]) {
+        [notificationDelegate onDeploySuccess];
+      } else if ([value isEqualToString:@"failure"]) {
+        [notificationDelegate onDeployFailure];
+      }
+    } else if ([type isEqualToString:@"schema"]) {
+      [notificationDelegate onLoadingSchema:value];
+    } else if ([type isEqualToString:@"option"]) {
+      [notificationDelegate onChangeMode:value];
     }
-
-    if (!strcmp(messageValue, "success")) {
-      [notificationDelegate onDeploySuccess];
-      return;
-    }
-
-    if (!strcmp(messageValue, "failure")) {
-      [notificationDelegate onDeployFailure];
-      return;
-    }
-
-    return;
-  }
-
-  // TODO: 对context_object处理
-  //  id app_delegate = (__bridge id)context_object;
-  //  if (app_delegate && ![app_delegate enableNotifications]) {
-  //    return;
-  //  }
-
-  // on loading schema
-  if (!strcmp(messageType, "schema")) {
-    [notificationDelegate
-        onLoadingSchema:[NSString stringWithUTF8String:messageValue]];
-    return;
-  }
-
-  // on changing mode:
-  if (!strcmp(messageType, "option")) {
-    [notificationDelegate
-        onChangeMode:[NSString stringWithUTF8String:messageValue]];
-    return;
   }
 }
 
@@ -350,11 +330,8 @@ static RimeLeversApi *get_levers() {
 }
 
 - (void)startMaintenance:(BOOL)fullCheck {
-  // check for configuration updates
   if (RimeStartMaintenance((Bool)fullCheck) && RimeIsMaintenancing()) {
-    // update squirrel config
     RimeJoinMaintenanceThread();
-    RimeDeployConfigFile("squirrel.yaml", "config_version");
   }
 }
 

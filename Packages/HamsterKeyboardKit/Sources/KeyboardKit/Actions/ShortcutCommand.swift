@@ -173,10 +173,6 @@ public enum ShortcutCommand: CaseIterable, Hashable, Identifiable, Codable {
       return "⇥"
     case .selectSecondary:
       return "次"
-//    case .oneHandOnLeft:
-//      return "左"
-//    case .oneHandOnRight:
-//      return "右"
     default:
       return ""
     }

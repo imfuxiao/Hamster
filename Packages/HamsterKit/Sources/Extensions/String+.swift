@@ -53,6 +53,28 @@ public extension String {
   var isPairSymbolsBegin: Bool {
     Self.ChinesePairSymbols.contains(self)
   }
+
+  /// 计算需要光标回退的符号在上屏时的最终文本与光标偏移量。
+  /// 当符号长度为正偶数时，从字符中点切分；若有选中文本则包裹选中文本，否则将光标移至中点。
+  func applyingCursorBack(wrapping selectedText: String?) -> (text: String, cursorOffset: Int) {
+    guard !isEmpty else {
+      return (self, 0)
+    }
+
+    let characterCount = count
+    guard characterCount.isMultiple(of: 2) else {
+      return (self, -1)
+    }
+
+    let midOffset = characterCount / 2
+    guard let selection = selectedText, !selection.isEmpty else {
+      return (self, -midOffset)
+    }
+
+    let splitIndex = index(startIndex, offsetBy: midOffset)
+    let wrapped = "\(self[..<splitIndex])\(selection)\(self[splitIndex...])"
+    return (wrapped, 0)
+  }
 }
 
 public extension String {

@@ -31,4 +31,34 @@ final class StringTest: XCTestCase {
     XCTAssertTrue("你".containsChineseCharacters)
     XCTAssertFalse("x".containsChineseCharacters)
   }
+
+  func testApplyingCursorBack() throws {
+    let pairNoSelection = "()".applyingCursorBack(wrapping: nil)
+    XCTAssertEqual(pairNoSelection.text, "()")
+    XCTAssertEqual(pairNoSelection.cursorOffset, -1)
+
+    let pairEmptySelection = "《》".applyingCursorBack(wrapping: "")
+    XCTAssertEqual(pairEmptySelection.text, "《》")
+    XCTAssertEqual(pairEmptySelection.cursorOffset, -1)
+
+    let pairWithSelection = "《》".applyingCursorBack(wrapping: "仓")
+    XCTAssertEqual(pairWithSelection.text, "《仓》")
+    XCTAssertEqual(pairWithSelection.cursorOffset, 0)
+
+    let multiCharNoSelection = "/**/".applyingCursorBack(wrapping: nil)
+    XCTAssertEqual(multiCharNoSelection.text, "/**/")
+    XCTAssertEqual(multiCharNoSelection.cursorOffset, -2)
+
+    let multiCharWithSelection = "/**/".applyingCursorBack(wrapping: "note")
+    XCTAssertEqual(multiCharWithSelection.text, "/*note*/")
+    XCTAssertEqual(multiCharWithSelection.cursorOffset, 0)
+
+    let oddLength = "abc".applyingCursorBack(wrapping: "x")
+    XCTAssertEqual(oddLength.text, "abc")
+    XCTAssertEqual(oddLength.cursorOffset, -1)
+
+    let empty = "".applyingCursorBack(wrapping: "x")
+    XCTAssertEqual(empty.text, "")
+    XCTAssertEqual(empty.cursorOffset, 0)
+  }
 }

@@ -43,7 +43,6 @@ xed .
 
 * [librime](https://github.com/rime/librime) (BSD License)
 * [KeyboardKit](https://github.com/KeyboardKit/KeyboardKit.git) (MIT License)
-* [Squirrel](https://github.com/rime/squirrel) (GPL-3.0 license)
 * [Runestone](https://github.com/simonbs/Runestone.git) (MIT License)
 * [TreeSitterLanguages](https://github.com/simonbs/TreeSitterLanguages.git) (MIT License)
 * [ProgressHUD](https://github.com/relatedcode/ProgressHUD) (MIT License)
@@ -57,7 +56,7 @@ xed .
 
 # 捐赠
 
-如果「仓」对您有帮助，可以请我吃份「煎饼馃子」，感激不尽~
+如果「仓」对您有帮助，可以请我吃份「煎饼果子」，感激不尽~
 
 > 注意：不接收有偿咨询服务，请勿因此打赏，谢谢。
 

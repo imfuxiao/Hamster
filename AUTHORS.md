@@ -8,6 +8,7 @@
 
 Historical Hamster contributors identified in the project's Git history:
 
+- @amorphobia
 - @Attiv
 - @BrainKu
 - @forfudan

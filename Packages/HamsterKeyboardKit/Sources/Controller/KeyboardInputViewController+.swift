@@ -40,12 +40,6 @@ public extension KeyboardInputViewController {
 //      break
     case .switchLastInputSchema:
       self.switchLastInputSchema()
-//    case .oneHandOnLeft:
-//      // TODO: 左手单手模式切换
-//      break
-//    case .oneHandOnRight:
-//      // TODO: 右手单手模式切换
-//      break
     case .rimeSwitcher:
       self.rimeSwitcher()
 //    case .emojiKeyboard:

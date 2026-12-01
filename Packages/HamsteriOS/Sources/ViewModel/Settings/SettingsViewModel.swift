@@ -252,10 +252,12 @@ extension SettingsViewModel {
     // 部署 RIME
     try rimeViewModel.rimeContext.deployment(configuration: &configuration)
 
-    // TODO: 内置雾凇方案，将默认选择方案改为雾凇拼音
-    let rimeSchema = RimeSchema(schemaId: "rime_ice", schemaName: "雾凇拼音")
-    rimeViewModel.rimeContext.selectSchemas = [rimeSchema]
-    rimeViewModel.rimeContext.currentSchema = rimeSchema
+    // 从实际部署成功的方案中选择默认方案（不强制假设已内置第三方 GPL 方案）
+    let deployedSchemas = rimeViewModel.rimeContext.schemas
+    if let defaultSchema = deployedSchemas.first(where: { $0.schemaId == "rime_ice" }) ?? deployedSchemas.first {
+      rimeViewModel.rimeContext.selectSchemas = [defaultSchema]
+      rimeViewModel.rimeContext.currentSchema = defaultSchema
+    }
 
     // 修改应用首次运行标志
     UserDefaults.standard.isFirstRunning = false

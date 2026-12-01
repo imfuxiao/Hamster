@@ -19,9 +19,10 @@ rm -rf $OUTPUT/*.xcframwork && (
   rm -rf Frameworks.tgz
 )
 
-# 生成 SharedSupport.zip 与 rime-ice.zip
+# 生成 SharedSupport.zip（默认不打包 GPL/LGPL 第三方输入方案）
 OUTPUT="${CI_PRIMARY_REPOSITORY_PATH}/Resources/SharedSupport"
 mkdir -p $OUTPUT
 bash ${CI_PRIMARY_REPOSITORY_PATH}/InputSchemaBuild.sh
-cp ${CI_PRIMARY_REPOSITORY_PATH}/.tmp/SharedSupport/SharedSupport.zip $OUTPUT
-cp ${CI_PRIMARY_REPOSITORY_PATH}/.tmp/.rime-ice/rime-ice.zip $OUTPUT
+if [ -f "${CI_PRIMARY_REPOSITORY_PATH}/.tmp/.rime-ice/rime-ice.zip" ]; then
+  cp "${CI_PRIMARY_REPOSITORY_PATH}/.tmp/.rime-ice/rime-ice.zip" "$OUTPUT"
+fi
