@@ -53,17 +53,7 @@ xed .
 
 感谢 TF 版本交流群中的 @一梦浮生，@CZ36P9z9 等等伙伴对测试版本的反馈与帮助，也感谢 @王牌饼干 为输入法制作的工具。
 
-# 捐赠
-
-如果「仓」对您有帮助，可以请我吃份「煎饼果子」，感激不尽~
-
-> 注意：不接收有偿咨询服务，请勿因此打赏，谢谢。
-
-<img src="https://ihsiao.com/aliPay.jpeg" width="207" height="281" />
-<img src="https://ihsiao.com/wechatPay.jpeg"  width="207" height="281" />
-
-
-### AppStore
+# AppStore
 
 <a href="https://apps.apple.com/cn/app/%E4%BB%93%E8%BE%93%E5%85%A5%E6%B3%95/id6446617683?itscg=30200&amp;itsct=apps_box_appicon" style="width: 170px; height: 170px; border-radius: 22%; overflow: hidden; display: inline-block; vertical-align: middle;"><img src="https://is4-ssl.mzstatic.com/image/thumb/Purple126/v4/16/b3/b8/16b3b836-12aa-206a-f849-79e37bf6528c/AppIcon-0-1x_U007emarketing-0-10-0-85-220.png/540x540bb.jpg" alt="仓输入法" style="width: 170px; height: 170px; border-radius: 22%; overflow: hidden; display: inline-block; vertical-align: middle;"></a>
 
