@@ -409,30 +409,13 @@ public extension RimeContext {
 
     Rime.shared.shutdown()
 
-    // 当用户选择输入方案如果不为空时，则取与输入方案列表的交集
-    var selectSchemas = self.selectSchemas
-    if !selectSchemas.isEmpty {
-      // 取交集
-      let intersection = Set(schemas).intersection(selectSchemas)
-      if !intersection.isEmpty {
-        selectSchemas = Array(intersection).sorted()
-      } else {
-        if !schemas.isEmpty {
-          selectSchemas = [schemas[0]]
-        }
-      }
-    } else {
-      if !schemas.isEmpty {
-        selectSchemas = [schemas[0]]
-      }
-    }
-
-    /// 切换 Main 线程 修改 @MainActor 标记的属性值
+    /// 仅在部署得到有效方案列表时重置为内置默认方案，避免异常情况下清空现有状态
     if !schemas.isEmpty {
+      let defaultSchema = schemas.first(where: { $0.schemaId == HamsterConstants.defaultRimeSchemaId }) ?? schemas.first
       self.schemas = schemas
-      self.selectSchemas = selectSchemas
-      resetCurrentSchema()
-      resetLatestSchema()
+      self.selectSchemas = defaultSchema.map { [$0] } ?? []
+      self.currentSchema = defaultSchema
+      self.latestSchema = nil
     }
 
     // 键盘重新同步文件标志

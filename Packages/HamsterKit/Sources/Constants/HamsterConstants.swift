@@ -32,8 +32,14 @@ public enum HamsterConstants {
   /// RIME 内置输入方案及配置zip包
   public static let inputSchemaZipFile = "SharedSupport.zip"
 
-  /// 可选预置用户方案 zip 包文件名（默认 MIT 构建不内置第三方 GPL/LGPL 输入方案）
-  public static let userDataZipFile = "rime-ice.zip"
+  /// 默认内置输入方案目录/包名（CC BY 4.0）
+  public static let defaultRimeSchemaName = "wanxiang-mini"
+
+  /// 默认内置输入方案 schema_id
+  public static let defaultRimeSchemaId = "wanxiang"
+
+  /// 仓内置用户方案 zip 包文件名
+  public static let userDataZipFile = "\(defaultRimeSchemaName).zip"
 
   /// APP URL
   /// 注意: 此值需要与info.plist中的参数保持一致

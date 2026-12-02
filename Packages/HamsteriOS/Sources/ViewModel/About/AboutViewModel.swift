@@ -41,6 +41,14 @@ public class AboutViewModel: ObservableObject {
           }
         }
       }),
+      .init(text: "许可证说明", secondaryText: "LICENSING.md", type: .settings, buttonAction: {
+        let link = "https://github.com/imfuxiao/Hamster/blob/main/LICENSING.md"
+        if let url = URL(string: link) {
+          DispatchQueue.main.async {
+            UIApplication.shared.open(url)
+          }
+        }
+      }),
       .init(text: "联系邮箱", secondaryText: "morse.hsiao@gmail.com", type: .settings, buttonAction: {
         let link = "morse.hsiao@gmail.com"
         if let url = URL(string: "mailto:\(link)") {

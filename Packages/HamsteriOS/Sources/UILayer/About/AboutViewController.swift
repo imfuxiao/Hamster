@@ -41,6 +41,7 @@ class AboutViewController: NibLessViewController, UIDocumentPickerDelegate {
       .receive(on: DispatchQueue.main)
       .sink { [unowned self] in
         guard $0 else { return }
+        aboutViewModel.displayOpenSourceView = false
         presentOpenSourceView()
       }
       .store(in: &subscriptions)
@@ -70,6 +71,7 @@ class AboutViewController: NibLessViewController, UIDocumentPickerDelegate {
   }
 
   func presentOpenSourceView() {
+    guard !(navigationController?.topViewController is OpenSourceViewController) else { return }
     navigationController?.pushViewController(openSourceViewController, animated: true)
   }
 }

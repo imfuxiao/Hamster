@@ -13,16 +13,23 @@ class OpenSourceTableViewCell: NibLessTableViewCell {
   override public init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     self.openSourceInfo = .init(name: "", projectURL: "")
     super.init(style: style, reuseIdentifier: reuseIdentifier)
+    accessoryType = .disclosureIndicator
   }
 
-  var openSourceInfo: OpenSourceInfo
+  var openSourceInfo: OpenSourceInfo {
+    didSet {
+      setNeedsUpdateConfiguration()
+    }
+  }
 
   override func updateConfiguration(using state: UICellConfigurationState) {
     super.updateConfiguration(using: state)
 
     var config = UIListContentConfiguration.subtitleCell()
     config.text = openSourceInfo.name
-    config.secondaryText = openSourceInfo.projectURL
+    config.secondaryText = openSourceInfo.displaySubtitle
+    config.secondaryTextProperties.color = .secondaryLabel
+    config.secondaryTextProperties.numberOfLines = 0
     contentConfiguration = config
   }
 }

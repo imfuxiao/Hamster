@@ -81,8 +81,11 @@ Following community feedback in [issue #802](https://github.com/imfuxiao/Hamster
   - Removed `Packages/HamsterKit/Sources/Utilities/OSXKeyCode.swift` (unused keycode/mapping code derived from `rime/squirrel`). Extracted only the referenced `RimeModifier` bitmask definitions into `Packages/HamsterKit/Sources/Utilities/RimeModifier.swift` with attribution to `rime/librime` (`key_table.h`, BSD-3-Clause).
   - Replaced `solarized_dark` / `solarized_light` color schema snippets derived from `squirrel.yaml` in `Resources/SharedSupport/hamster.yaml` and configuration test fixtures with original `hamster_dark` / `hamster_light` schemas.
   - Independently rewrote `rimeNotificationHandler` and `startMaintenance:` in `Packages/RimeKit/Sources/ObjC/irime_api.m` and removed the `squirrel.yaml` deployment call.
-- **Third-party input schemas (GPL-3.0 / LGPL-3.0) decoupled from default builds**:
-  - Updated `InputSchemaBuild.sh`, `ci_scripts/ci_post_clone.sh`, and `Hamster.xcodeproj/project.pbxproj` so default builds package only `hamster.yaml` into `SharedSupport.zip` and no longer bundle `iDvel/rime-ice` (GPL-3.0-or-later) or `rime-prelude` / `rime-essay` / `rime-emoji` (LGPL-3.0) unless explicitly opted in via `INCLUDE_COPYLEFT_SCHEMAS=1`.
+- **Third-party input schemas (GPL-3.0 / LGPL-3.0) removed from builds and replaced with non-GPL dependencies**:
+  - Removed `rime/plum`, `rime-prelude` / `rime-essay` / `rime-emoji` (LGPL-3.0), and bundled `iDvel/rime-ice` (GPL-3.0-or-later) from `InputSchemaBuild.sh` and the Xcode build pipeline.
+  - Replaced shared Rime base dependencies in `SharedSupport.zip` with Apache-2.0 OpenCC dictionaries (extracted from `rime/librime` release deps) and MIT-licensed [`imfuxiao/rime-base-shared-support`](https://github.com/imfuxiao/rime-base-shared-support) (`default.yaml`, `key_bindings.yaml`, `punctuation.yaml`, `symbols.yaml`) alongside `hamster.yaml`.
+  - Replaced the bundled default input schema with [`imfuxiao/wanxiang-mini`](https://github.com/imfuxiao/wanxiang-mini) (CC BY 4.0, adapted from [`amzxyz/rime-wanxiang`](https://github.com/amzxyz/rime-wanxiang)), with full attribution and license links provided in-app under **关于 → 使用开源库列表** and in `README.md`.
+  - Third-party schemas (such as `amzxyz/rime-wanxiang` Pure under CC BY 4.0 and `iDvel/rime-ice` under GPL-3.0-or-later) and optional grammar models (`wanxiang-lts-zh-hans.gram`) are NOT bundled with the application; users may optionally download them on demand via the in-app remote download feature, subject to each upstream project's own license terms.
 
 Historical releases that contained Squirrel code or bundled copyleft schemas remain governed by GPL-3.0 / their respective licenses.
 
@@ -96,8 +99,11 @@ Historical releases that contained Squirrel code or bundled copyleft schemas rem
   - 删除 `Packages/HamsterKit/Sources/Utilities/OSXKeyCode.swift`（其中源自 `rime/squirrel` 的键码及映射函数均未被调用）；仅将实际使用的 `RimeModifier` 位掩码拆出至 `Packages/HamsterKit/Sources/Utilities/RimeModifier.swift`，并注明其对应 `rime/librime`（`key_table.h`，BSD-3-Clause 许可）。
   - 将 `Resources/SharedSupport/hamster.yaml` 及测试样例中源自 `squirrel.yaml` 的 `solarized_dark` / `solarized_light` 配色替换为原创的 `hamster_dark` / `hamster_light`。
   - 独立重写 `Packages/RimeKit/Sources/ObjC/irime_api.m` 中的 `rimeNotificationHandler` 与 `startMaintenance:`，移除 `squirrel.yaml` 部署调用。
-- **默认构建不再内置 GPL/LGPL 输入方案**：
-  - 调整 `InputSchemaBuild.sh`、`ci_scripts/ci_post_clone.sh` 及 `Hamster.xcodeproj/project.pbxproj`，默认构建仅将 `hamster.yaml` 打包至 `SharedSupport.zip`，不再默认内置 `iDvel/rime-ice`（GPL-3.0-or-later）及 `rime-prelude` / `rime-essay` / `rime-emoji`（LGPL-3.0），仅在显式设置 `INCLUDE_COPYLEFT_SCHEMAS=1` 时按需构建。
+- **彻底移除构建脚本中的 GPL/LGPL 输入方案依赖并替换为非 GPL 依赖**：
+  - 从 `InputSchemaBuild.sh` 与 Xcode 构建流程中彻底移除 `rime/plum`、`rime-prelude` / `rime-essay` / `rime-emoji`（LGPL-3.0）及内置 `iDvel/rime-ice`（GPL-3.0-or-later）。
+  - `SharedSupport.zip` 中的 Rime 基础共享依赖改为从 `rime/librime` 依赖包提取 OpenCC 简繁转换词典（Apache-2.0），并引入独立编写的 MIT 许可基础配置 [`imfuxiao/rime-base-shared-support`](https://github.com/imfuxiao/rime-base-shared-support)（`default.yaml` / `key_bindings.yaml` / `punctuation.yaml` / `symbols.yaml`）及 `hamster.yaml`。
+  - 内置默认输入方案替换为基于 [`amzxyz/rime-wanxiang`](https://github.com/amzxyz/rime-wanxiang) 精简修改的 [`imfuxiao/wanxiang-mini`](https://github.com/imfuxiao/wanxiang-mini)（CC BY 4.0 许可），并在应用内「关于 → 使用开源库列表」及 `README.md` 中完整注明版权归属与许可协议链接。
+  - 第三方输入方案（如 CC BY 4.0 许可的万象 Pure、GPL-3.0 许可的雾凇拼音 `iDvel/rime-ice`）及语法模型（`wanxiang-lts-zh-hans.gram`）均不再内置于安装包内，用户可在应用内通过「方案下载 / 下载语法模型」按需自行远程下载使用，并遵循各上游项目的相应许可协议。
 
 此前包含 Squirrel 代码或内置 GPL/LGPL 方案的历史版本继续受 GPL-3.0 及各自适用许可证约束。
 

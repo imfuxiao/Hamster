@@ -252,9 +252,9 @@ extension SettingsViewModel {
     // 部署 RIME
     try rimeViewModel.rimeContext.deployment(configuration: &configuration)
 
-    // 从实际部署成功的方案中选择默认方案（不强制假设已内置第三方 GPL 方案）
+    // 从实际部署成功的方案中选择默认方案（优先内置万象拼音，否则取首个可用方案）
     let deployedSchemas = rimeViewModel.rimeContext.schemas
-    if let defaultSchema = deployedSchemas.first(where: { $0.schemaId == "rime_ice" }) ?? deployedSchemas.first {
+    if let defaultSchema = deployedSchemas.first(where: { $0.schemaId == HamsterConstants.defaultRimeSchemaId }) ?? deployedSchemas.first {
       rimeViewModel.rimeContext.selectSchemas = [defaultSchema]
       rimeViewModel.rimeContext.currentSchema = defaultSchema
     }

@@ -14,6 +14,14 @@ class InputSchemaViewController: NibLessViewController {
   private let inputSchemaViewModel: InputSchemaViewModel
   private let documentPickerViewController: UIDocumentPickerViewController
   private lazy var cloudInputSchemaViewController: CloudInputSchemaViewController = .init(inputSchemaViewModel: inputSchemaViewModel)
+  private lazy var remoteInputSchemaViewController: RemoteResourceListViewController = .init(
+    kind: .inputSchema,
+    inputSchemaViewModel: inputSchemaViewModel
+  )
+  private lazy var remoteGrammarModelViewController: RemoteResourceListViewController = .init(
+    kind: .grammarModel,
+    inputSchemaViewModel: inputSchemaViewModel
+  )
 
   private var subscriptions = Set<AnyCancellable>()
 
@@ -32,9 +40,12 @@ class InputSchemaViewController: NibLessViewController {
 
     inputSchemaViewModel.presentDocumentPickerPublisher
       .receive(on: DispatchQueue.main)
-      .sink {
+      .sink { [weak self] in
+        guard let self else { return }
         switch $0 {
         case .documentPicker: self.presentDocumentPicker()
+        case .remoteInputSchema: self.presentRemoteInputSchema()
+        case .remoteGrammarModel: self.presentRemoteGrammarModel()
         case .downloadCloudInputSchema: self.presentCloudInputSchema()
         default: return
         }
@@ -53,6 +64,16 @@ class InputSchemaViewController: NibLessViewController {
   /// Present the document picker.
   func presentDocumentPicker() {
     present(documentPickerViewController, animated: true, completion: nil)
+  }
+
+  /// 远程方案下载（万象 Pure / GPL 雾凇拼音 / 自定义链接）
+  func presentRemoteInputSchema() {
+    navigationController?.pushViewController(remoteInputSchemaViewController, animated: true)
+  }
+
+  /// 远程语法模型下载（万象语法模型 / 自定义链接）
+  func presentRemoteGrammarModel() {
+    navigationController?.pushViewController(remoteGrammarModelViewController, animated: true)
   }
 
   /// 云存储输入方案下载

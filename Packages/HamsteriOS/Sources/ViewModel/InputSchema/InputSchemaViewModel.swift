@@ -19,6 +19,8 @@ public class InputSchemaViewModel {
 
   public enum PresentType {
     case documentPicker
+    case remoteInputSchema
+    case remoteGrammarModel
     case downloadCloudInputSchema
     case uploadCloudInputSchema
     case inputSchema
@@ -39,6 +41,20 @@ public class InputSchemaViewModel {
   public let rimeContext: RimeContext
   public var inputSchemas = [InputSchemaInfo]()
   public var searchText = ""
+
+  private let remoteDownloadStateSubject = CurrentValueSubject<RemoteDownloadState, Never>(.idle)
+  public var remoteDownloadStatePublisher: AnyPublisher<RemoteDownloadState, Never> {
+    remoteDownloadStateSubject.eraseToAnyPublisher()
+  }
+  public var currentRemoteDownloadState: RemoteDownloadState {
+    remoteDownloadStateSubject.value
+  }
+
+  @MainActor
+  private var activeRemoteDownloadService: RemoteResourceDownloadService?
+
+  @MainActor
+  private var isRemoteOperationInProgress = false
 
   /// 查询游标，用于分页加载 CloudKit 中的输入方案信息
   public var inputSchemaQueryCursor: CKQueryOperation.Cursor?
@@ -166,10 +182,8 @@ extension InputSchemaViewModel {
     let tempInputSchemaZipFile = fm.temporaryDirectory.appendingPathComponent("rime.zip")
     do {
       try await downloadInputSchema(info.id, dst: tempInputSchemaZipFile)
-      // 删除 Rime 目录并新建
-      try FileManager.createDirectory(override: true, dst: FileManager.sandboxUserDataDirectory)
       // 安装
-      await importZipFile(fileURL: tempInputSchemaZipFile)
+      await importZipFile(fileURL: tempInputSchemaZipFile, replace: true)
       presentDocumentPickerSubject.send(.inputSchema)
     } catch {
       Logger.statistics.error("\(error.localizedDescription)")
@@ -249,10 +263,122 @@ extension InputSchemaViewModel {
       UIAction(
         title: "方案下载",
         image: UIImage(systemName: "icloud.and.arrow.down"),
+        handler: { [unowned self] _ in self.presentDocumentPickerSubject.send(.remoteInputSchema) }
+      ),
+      UIAction(
+        title: "下载语法模型",
+        image: UIImage(systemName: "arrow.down.doc"),
+        handler: { [unowned self] _ in self.presentDocumentPickerSubject.send(.remoteGrammarModel) }
+      ),
+      UIAction(
+        title: "共享方案库",
+        image: UIImage(systemName: "globe"),
         handler: { [unowned self] _ in self.presentDocumentPickerSubject.send(.downloadCloudInputSchema) }
       ),
     ])
     return barButtonMenu
+  }
+
+  /// 取消当前进行中的远程下载任务（解压/部署阶段不响应取消）
+  @MainActor
+  public func cancelActiveRemoteDownload() {
+    activeRemoteDownloadService?.cancel()
+  }
+
+  /// 下载远程输入方案并安装部署（支持万象 Pure、雾凇拼音等第三方源）
+  @MainActor
+  public func downloadAndInstallRemoteInputSchema(
+    _ item: RemoteResourceItem,
+    installType: InstallType
+  ) async {
+    guard !isRemoteOperationInProgress else {
+      ProgressHUD.banner("提示", "当前已有下载任务正在进行中", delay: 2)
+      return
+    }
+    isRemoteOperationInProgress = true
+    let downloader = RemoteResourceDownloadService()
+    activeRemoteDownloadService = downloader
+    remoteDownloadStateSubject.send(
+      .downloading(name: item.name, progress: nil, bytesWritten: 0, bytesExpected: NSURLSessionTransferSizeUnknown)
+    )
+    defer {
+      activeRemoteDownloadService = nil
+      isRemoteOperationInProgress = false
+      remoteDownloadStateSubject.send(.idle)
+    }
+
+    do {
+      let downloaded = try await downloader.download(item: item) { [weak self] progress, written, expected in
+        DispatchQueue.main.async {
+          self?.remoteDownloadStateSubject.send(
+            .downloading(name: item.name, progress: progress, bytesWritten: written, bytesExpected: expected)
+          )
+        }
+      }
+      // 下载完成进入解压部署阶段，清空 activeRemoteDownloadService 以防止中途取消
+      activeRemoteDownloadService = nil
+      remoteDownloadStateSubject.send(.processing(message: "方案导入中……"))
+      await importZipFile(fileURL: downloaded.localURL, replace: installType == .replace)
+    } catch RemoteResourceDownloadService.DownloadError.cancelled {
+      Logger.statistics.info("remote input schema download cancelled: \(item.name)")
+      ProgressHUD.banner("提示", "已取消下载", delay: 1.5)
+    } catch {
+      Logger.statistics.error("download remote input schema error: \(error.localizedDescription)")
+      ProgressHUD.failed(error.localizedDescription, interaction: false, delay: 3)
+    }
+  }
+
+  /// 下载远程语法模型（如 wanxiang-lts-zh-hans.gram）到当前 Rime 用户目录根目录
+  @MainActor
+  public func downloadAndInstallGrammarModel(_ item: RemoteResourceItem) async {
+    guard !isRemoteOperationInProgress else {
+      ProgressHUD.banner("提示", "当前已有下载任务正在进行中", delay: 2)
+      return
+    }
+    isRemoteOperationInProgress = true
+    let downloader = RemoteResourceDownloadService()
+    activeRemoteDownloadService = downloader
+    remoteDownloadStateSubject.send(
+      .downloading(name: item.name, progress: nil, bytesWritten: 0, bytesExpected: NSURLSessionTransferSizeUnknown)
+    )
+    defer {
+      activeRemoteDownloadService = nil
+      isRemoteOperationInProgress = false
+      remoteDownloadStateSubject.send(.idle)
+    }
+
+    do {
+      let downloaded = try await downloader.download(item: item) { [weak self] progress, written, expected in
+        DispatchQueue.main.async {
+          self?.remoteDownloadStateSubject.send(
+            .downloading(name: item.name, progress: progress, bytesWritten: written, bytesExpected: expected)
+          )
+        }
+      }
+      defer { try? FileManager.default.removeItem(at: downloaded.localURL) }
+
+      activeRemoteDownloadService = nil
+      remoteDownloadStateSubject.send(.processing(message: "正在保存语法模型……"))
+      ProgressHUD.animate("正在保存语法模型……", AnimationType.circleRotateChase, interaction: false)
+      let preferredName = RemoteGrammarModelFileNameResolver.preferredFileName(from: item.downloadURL)
+      let fileName = RemoteGrammarModelFileNameResolver.resolvedFileName(
+        preferredFileName: preferredName,
+        suggestedFilename: downloaded.suggestedFilename,
+        fallbackName: item.name
+      )
+      try await FileManager.default.installGrammarModel(
+        from: downloaded.localURL,
+        into: FileManager.sandboxUserDataDirectory,
+        fileName: fileName
+      )
+      ProgressHUD.success("下载成功，请重新部署生效", interaction: false, delay: 2)
+    } catch RemoteResourceDownloadService.DownloadError.cancelled {
+      Logger.statistics.info("remote grammar model download cancelled: \(item.name)")
+      ProgressHUD.banner("提示", "已取消下载", delay: 1.5)
+    } catch {
+      Logger.statistics.error("download grammar model error: \(error.localizedDescription)")
+      ProgressHUD.failed(error.localizedDescription, interaction: false, delay: 3)
+    }
   }
 
   func uploadInputSchemaMenus() -> UIMenu {
@@ -281,14 +407,17 @@ extension InputSchemaViewModel {
   }
 
   /// 导入zip文件
-  public func importZipFile(fileURL: URL) async {
+  public func importZipFile(fileURL: URL, replace: Bool = false) async {
     Logger.statistics.debug("file.fileName: \(fileURL.path)")
 
     await ProgressHUD.animate("方案导入中……", AnimationType.circleRotateChase, interaction: false)
     do {
-      // 检测 Rime 目录是否存在
-      try FileManager.createDirectory(override: false, dst: FileManager.sandboxUserDataDirectory)
-      try await FileManager.default.unzip(fileURL, dst: FileManager.sandboxUserDataDirectory)
+      // 解压方案（自动处理外层包裹目录，例如 GitHub 归档包 `rime-ice-main/`）
+      try await FileManager.default.extractInputSchemaArchive(
+        fileURL,
+        to: FileManager.sandboxUserDataDirectory,
+        replace: replace
+      )
 
       var hamsterConfiguration = HamsterAppDependencyContainer.shared.configuration
 

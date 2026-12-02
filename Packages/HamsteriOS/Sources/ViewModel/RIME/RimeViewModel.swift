@@ -64,7 +64,7 @@ public class RimeViewModel {
   lazy var settings: [SettingSectionModel] = [
     .init(
       title: "简繁切换",
-      footer: "配置文件中`switches`简繁转换选项的配置名称，仓用于中文简体与繁体之间快速切换。",
+      footer: "配置文件中`switches`简繁转换选项的配置名称，默认值为内置万象方案中的选项配置（s2t）；若使用雾凇拼音等方案可改为 traditionalization。",
       items: [
         .init(
           icon: UIImage(systemName: "square.and.pencil"),
@@ -314,10 +314,11 @@ public extension RimeViewModel {
         keyboards: nil
       )
 
-      // TODO: 内置雾凇方案，将默认选择方案改为雾凇拼音
-      let rimeSchema = RimeSchema(schemaId: "rime_ice", schemaName: "雾凇拼音")
-      rimeContext.selectSchemas = [rimeSchema]
-      rimeContext.currentSchema = rimeSchema
+      // 从重置后实际部署成功的方案中选择默认方案（优先内置万象拼音）
+      if let defaultSchema = rimeContext.schemas.first(where: { $0.schemaId == HamsterConstants.defaultRimeSchemaId }) ?? rimeContext.schemas.first {
+        rimeContext.selectSchemas = [defaultSchema]
+        rimeContext.currentSchema = defaultSchema
+      }
 
       /// 在另存一份用于应用配置还原
       try HamsterConfigurationRepositories.shared.saveToUserDefaultsOnDefault(hamsterConfiguration)

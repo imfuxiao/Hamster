@@ -125,6 +125,33 @@ public extension FileManager {
 
 /// 添加 zip/unzip 逻辑
 public extension FileManager {
+  /// 压缩包中由 macOS 附带、对用户无意义的条目
+  static func isArchiveJunk(_ name: String) -> Bool {
+    name == "__MACOSX" || name == ".DS_Store" || name.hasPrefix("._")
+  }
+
+  /// 目标是否位于基准目录之内（纯路径判定，用于防御 zip slip 路径穿越）
+  static func isContained(_ destination: URL, in base: URL) -> Bool {
+    let basePath = base.standardizedFileURL.path
+    let destinationPath = destination.standardizedFileURL.path
+    let boundary = basePath.hasSuffix("/") ? basePath : basePath + "/"
+    return destinationPath.hasPrefix(boundary)
+  }
+
+  /// 清理文件名中的非法路径片段
+  static func sanitizeFileName(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty, trimmed != ".", trimmed != "..", trimmed != "/" else { return "" }
+    return URL(fileURLWithPath: trimmed).lastPathComponent
+      .replacingOccurrences(of: "/", with: "")
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
+  private static var gb18030Encoding: String.Encoding {
+    let cfEncoding = CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)
+    return String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(cfEncoding))
+  }
+
   func unzip(_ data: Data, dst: URL) async throws {
     let tempZipURL = temporaryDirectory.appendingPathComponent("temp.zip")
     if fileExists(atPath: tempZipURL.path) {
@@ -163,29 +190,159 @@ public extension FileManager {
       tempURL = tempPath
     }
 
-    // 读取ZIP内容
-    guard let archive = Archive(url: tempURL, accessMode: .read) else {
+    // 读取ZIP内容（强制 UTF-8 解码，避免 macOS 打包中文文件名乱码）
+    let archive: Archive
+    do {
+      archive = try Archive(url: tempURL, accessMode: .read, pathEncoding: .utf8)
+    } catch {
       throw "读取Zip文件异常"
     }
 
-    // 解压缩文件，已存在文件先删除在解压
+    try FileManager.createDirectory(override: false, dst: dst)
+
+    // 解压缩文件，已存在文件先删除再解压
     for entry in archive {
-      let destinationEntryURL = dst.appendingPathComponent(entry.path)
+      var entryPath = entry.path(using: .utf8)
+      if entryPath.isEmpty {
+        entryPath = entry.path(using: Self.gb18030Encoding)
+      }
+      guard !entryPath.isEmpty else { continue }
+
+      let pathComponents = entryPath.split(separator: "/").map(String.init)
+      if pathComponents.contains(where: Self.isArchiveJunk) {
+        continue
+      }
+
+      let destinationEntryURL = dst.appendingPathComponent(entryPath)
+      guard Self.isContained(destinationEntryURL, in: dst) else {
+        Logger.statistics.warning("skip zip entry escaping destination: \(entryPath)")
+        continue
+      }
+
+      if entry.type == .directory {
+        try FileManager.createDirectory(override: false, dst: destinationEntryURL)
+        continue
+      }
+
+      try FileManager.createDirectory(override: false, dst: destinationEntryURL.deletingLastPathComponent())
+
       if fileExists(atPath: destinationEntryURL.path) {
         try removeItem(at: destinationEntryURL)
       }
       _ = try archive.extract(entry, to: destinationEntryURL, skipCRC32: true)
     }
+  }
 
-    // 不在判断是否包含 schema 文件
-    // 查找解压的文件夹里有没有名字包含schema.yaml 的文件
-    // guard let _ = archive.filter({ $0.path.contains("schema.yaml") }).first else {
-    //  throw "Zip文件未包含输入方案文件"
-    // }
+  /// 解压输入方案压缩包到目标目录；仅当压缩包外层包裹单个目录且该目录包含 Rime 方案根文件（`*.schema.yaml` / `default.yaml` / `default.custom.yaml`）时，自动剥离该顶层目录，避免误剥离仅含 `lua/`、`opencc/`、`dicts/` 等子目录的局部资源包。
+  func extractInputSchemaArchive(_ zipURL: URL, to dst: URL, replace: Bool = false) async throws {
+    let stagingURL = temporaryDirectory
+      .appendingPathComponent("HamsterSchemaStaging", isDirectory: true)
+      .appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.createDirectory(override: true, dst: stagingURL)
+    defer { try? removeItem(at: stagingURL) }
 
-    // 解压前先删除原Rime目录
-    // try removeItem(at: dst)
-    // try unzipItem(at: tempURL, to: dst)
+    try await unzip(zipURL, dst: stagingURL)
+
+    let topLevelItems = try contentsOfDirectory(
+      at: stagingURL,
+      includingPropertiesForKeys: [.isDirectoryKey],
+      options: [.skipsHiddenFiles]
+    ).filter { !Self.isArchiveJunk($0.lastPathComponent) }
+
+    let sourceDir: URL
+    if topLevelItems.count == 1,
+       let onlyItem = topLevelItems.first,
+       (try? onlyItem.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true,
+       containsRimeSchemaRootFiles(in: onlyItem)
+    {
+      sourceDir = onlyItem
+    } else {
+      sourceDir = stagingURL
+    }
+
+    try FileManager.createDirectory(override: replace, dst: dst)
+    try mergeDirectoryContents(from: sourceDir, to: dst)
+  }
+
+  /// 判断目录第一层是否包含 Rime 方案根配置文件
+  private func containsRimeSchemaRootFiles(in directory: URL) -> Bool {
+    guard let children = try? contentsOfDirectory(
+      at: directory,
+      includingPropertiesForKeys: [.isDirectoryKey],
+      options: [.skipsHiddenFiles]
+    ) else {
+      return false
+    }
+
+    return children.contains { url in
+      let isDirectory = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+      guard !isDirectory else { return false }
+      let name = url.lastPathComponent.lowercased()
+      return name == "default.yaml"
+        || name == "default.custom.yaml"
+        || name.hasSuffix(".schema.yaml")
+    }
+  }
+
+  /// 将下载的语法模型落盘到目标目录根目录（支持 `.gram` 单文件或 `.zip` 压缩包）。
+  func installGrammarModel(
+    from localURL: URL,
+    into destinationDirectoryURL: URL,
+    fileName: String
+  ) async throws {
+    try FileManager.createDirectory(override: false, dst: destinationDirectoryURL)
+
+    let sanitizedName = Self.sanitizeFileName(fileName)
+    guard !sanitizedName.isEmpty else {
+      throw "语法模型文件名无效"
+    }
+
+    if sanitizedName.lowercased().hasSuffix(".zip") {
+      try await extractInputSchemaArchive(localURL, to: destinationDirectoryURL, replace: false)
+      return
+    }
+
+    let destinationFileURL = destinationDirectoryURL.appendingPathComponent(sanitizedName)
+    guard Self.isContained(destinationFileURL, in: destinationDirectoryURL) else {
+      throw "语法模型保存路径非法"
+    }
+
+    if fileExists(atPath: destinationFileURL.path) {
+      try removeItem(at: destinationFileURL)
+    }
+    do {
+      try moveItem(at: localURL, to: destinationFileURL)
+    } catch {
+      try copyItem(at: localURL, to: destinationFileURL)
+    }
+  }
+
+  private func mergeDirectoryContents(from sourceDir: URL, to destinationDir: URL) throws {
+    let items = try contentsOfDirectory(
+      at: sourceDir,
+      includingPropertiesForKeys: [.isDirectoryKey],
+      options: []
+    )
+
+    for item in items {
+      guard !Self.isArchiveJunk(item.lastPathComponent) else { continue }
+      let isDirectory = (try? item.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+      let dstItem = destinationDir.appendingPathComponent(item.lastPathComponent, isDirectory: isDirectory)
+
+      if isDirectory {
+        var existingIsDir: ObjCBool = false
+        if fileExists(atPath: dstItem.path, isDirectory: &existingIsDir), !existingIsDir.boolValue {
+          try removeItem(at: dstItem)
+        }
+        try FileManager.createDirectory(override: false, dst: dstItem)
+        try mergeDirectoryContents(from: item, to: dstItem)
+      } else {
+        if fileExists(atPath: dstItem.path) {
+          try removeItem(at: dstItem)
+        }
+        try copyItem(at: item, to: dstItem)
+      }
+    }
   }
 }
 
@@ -398,7 +555,7 @@ public extension FileManager {
     Logger.statistics.debug("unzip src: \(src), dst: \(dst)")
 
     // 解压缩输入方案zip文件
-    try fm.unzipItem(at: src, to: dst)
+    try fm.unzipItem(at: src, to: dst, pathEncoding: .utf8)
   }
 
   // 初始化 AppGroup 共享目录下 UserData 目录资源
@@ -418,8 +575,8 @@ public extension FileManager {
       let src = appSharedSupportDirectory.appendingPathComponent(HamsterConstants.userDataZipFile)
 
       if FileManager.default.fileExists(atPath: src.path) {
-        // 若安装包内附带了可选初始输入方案包，则解压缩至用户目录
-        try FileManager.default.unzipItem(at: src, to: sandboxUserDataDirectory)
+        // 将内置输入方案包（wanxiang-mini.zip）解压缩至用户目录
+        try FileManager.default.unzipItem(at: src, to: sandboxUserDataDirectory, pathEncoding: .utf8)
       } else {
         Logger.statistics.info("no bundled userDataZipFile at \(src.path), skipping unzip")
       }

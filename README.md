@@ -13,24 +13,41 @@ MIT 授权限于相关权利人已按 MIT 授权的内容。历史贡献已有�
 
 # 如何编译运行
 
-XCode 打开项目并运行（我个人使用的开发环境 Intel X86，MacOS 14，XCode 15）
+1. 构建共享配置与默认内置方案（`SharedSupport.zip` 与 `wanxiang-mini.zip`）：
+
+```sh
+make schema
+```
+
+2. Xcode 打开项目并运行（我个人使用的开发环境 Intel X86，MacOS 14，XCode 15）：
 
 ```sh
 xed .
 ```
 
-# 第三方库
+# 第三方库与内置方案
 
 仓输入法的功能的开发离不开这些开源项目：
 
-* [librime](https://github.com/rime/librime) (BSD License)
+* [librime](https://github.com/rime/librime) (BSD-3-Clause)
+* [librime-octagram](https://github.com/lotem/librime-octagram) (BSD-3-Clause)
+* [librime-lua](https://github.com/hchunhui/librime-lua) (BSD-3-Clause)
+* [OpenCC](https://github.com/BYVoid/OpenCC) (Apache-2.0)
+* [Boost](https://github.com/boostorg/boost) (BSL-1.0)
+* [glog](https://github.com/google/glog) (BSD-3-Clause)
+* [LevelDB](https://github.com/google/leveldb) (BSD-3-Clause)
+* [marisa-trie](https://github.com/s-yata/marisa-trie) (BSD-2-Clause / LGPL-2.1)
+* [yaml-cpp](https://github.com/jbeder/yaml-cpp) (MIT License)
+* [rime-base-shared-support](https://github.com/imfuxiao/rime-base-shared-support) (MIT License)
+* [rime-wanxiang（万象拼音）](https://github.com/amzxyz/rime-wanxiang) / [wanxiang-mini](https://github.com/imfuxiao/wanxiang-mini) (CC BY 4.0)
 * [KeyboardKit](https://github.com/KeyboardKit/KeyboardKit.git) (MIT License)
 * [Runestone](https://github.com/simonbs/Runestone.git) (MIT License)
-* [TreeSitterLanguages](https://github.com/simonbs/TreeSitterLanguages.git) (MIT License)
+* [tree-sitter](https://github.com/tree-sitter/tree-sitter) (MIT License)
 * [ProgressHUD](https://github.com/relatedcode/ProgressHUD) (MIT License)
 * [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) (MIT License)
 * [Yams](https://github.com/jpsim/Yams) (MIT License)
-* [GCDWebServer](https://github.com/swisspol/GCDWebServer)
+* [GCDWebServer](https://github.com/swisspol/GCDWebServer) (BSD-3-Clause)
+* [filebrowser](https://github.com/filebrowser/filebrowser) (Apache-2.0)
 
 # 致谢
 
